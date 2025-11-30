@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mythic Arena: P2P Tactics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              cinzel: ['Cinzel', 'serif'],
+              lato: ['Lato', 'sans-serif'],
+            },
+            colors: {
+              mythic: {
+                900: '#0f172a',
+                800: '#1e293b',
+                700: '#334155',
+                600: '#475569',
+                gold: '#fbbf24',
+                red: '#ef4444',
+                green: '#10b981',
+                blue: '#3b82f6',
+                purple: '#8b5cf6',
+              }
+            },
+            animation: {
+              'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+              'flash-red': 'flashRed 0.5s ease-out',
+              'flash-green': 'flashGreen 0.5s ease-out',
+              'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'spin-slow': 'spin 3s linear infinite',
+              'float': 'float 3s ease-in-out infinite',
+              'float-slow': 'float 6s ease-in-out infinite',
+              'float-up': 'floatUp 1.5s ease-out forwards',
+              'crit-bounce': 'critBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+              'slash': 'slash 0.3s ease-out forwards',
+              'ping-once': 'ping 0.5s cubic-bezier(0, 0, 0.2, 1) forwards',
+              'subtle-zoom': 'subtleZoom 20s infinite alternate',
+              'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+              'fade-in': 'fadeIn 0.5s ease-out forwards',
+              'lunge': 'lunge 0.3s ease-in-out',
+            },
+            keyframes: {
+              shake: {
+                '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+              },
+              flashRed: {
+                '0%, 100%': { backgroundColor: 'transparent' },
+                '50%': { backgroundColor: 'rgba(239, 68, 68, 0.5)' }
+              },
+              flashGreen: {
+                '0%, 100%': { backgroundColor: 'transparent' },
+                '50%': { backgroundColor: 'rgba(16, 185, 129, 0.5)' }
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-5px)' }
+              },
+              floatUp: {
+                '0%': { transform: 'translateY(0) scale(1)', opacity: '1' },
+                '50%': { transform: 'translateY(-20px) scale(1.2)', opacity: '1' },
+                '100%': { transform: 'translateY(-40px) scale(1)', opacity: '0' }
+              },
+              critBounce: {
+                '0%': { transform: 'scale(0.5) translateY(0)', opacity: '0' },
+                '60%': { transform: 'scale(1.5) translateY(-20px)', opacity: '1' },
+                '100%': { transform: 'scale(1) translateY(-40px)', opacity: '0' }
+              },
+              slash: {
+                '0%': { transform: 'scaleX(0) rotate(-45deg)', opacity: '1' },
+                '100%': { transform: 'scaleX(1.5) rotate(-45deg)', opacity: '0' }
+              },
+              subtleZoom: {
+                '0%': { transform: 'scale(1)' },
+                '100%': { transform: 'scale(1.1)' }
+              },
+              fadeInUp: {
+                '0%': { transform: 'translateY(20px)', opacity: '0' },
+                '100%': { transform: 'translateY(0)', opacity: '1' }
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' }
+              },
+              lunge: {
+                '0%, 100%': { transform: 'scale(1)' },
+                '50%': { transform: 'scale(1.2) translateY(-5px)' }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+        overscroll-behavior: none;
+        overflow: hidden; /* Strict no scroll */
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+      }
+      .scrollbar-default::-webkit-scrollbar {
+        width: 8px;
+      }
+      .scrollbar-default::-webkit-scrollbar-track {
+        background: #1e293b; 
+      }
+      .scrollbar-default::-webkit-scrollbar-thumb {
+        background: #475569; 
+        border-radius: 4px;
+      }
+      .scrollbar-default::-webkit-scrollbar-thumb:hover {
+        background: #64748b; 
+      }
+      .pattern-grid {
+        background-image: radial-gradient(#334155 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      
+      /* Status Effects */
+      .status-poison {
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4) inset;
+        border-color: #10b981 !important;
+      }
+      .status-stun {
+        filter: grayscale(0.8);
+      }
+      .status-boost {
+        box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+      }
+      
+      /* Fog of War */
+      .fog-tile {
+        background-color: #020617;
+        position: relative;
+      }
+      .fog-tile::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMDIwNjE3Ii8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwZjE3MmEiLz4KPC9zdmc+');
+        opacity: 0.2;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "peerjs": "https://esm.sh/peerjs@1.5.4?bundle-deps"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "Mythic Arena: P2P Tactics",
+  "description": "A serverless, online multiplayer tactical RPG where two players connect directly via Peer-to-Peer to battle with teams of heroes.",
+  "requestFramePermissions": []
+}
